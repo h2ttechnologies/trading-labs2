@@ -5,24 +5,18 @@ import { useEffect, useState } from "react";
 
 export function FloatingTelegram() {
   const pathname = usePathname();
-  const [visible, setVisible] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
+  // On interior pages there is no home hero to scroll past, so the button is always shown.
+  const visible = pathname !== "/" || pastHero;
 
   useEffect(() => {
+    if (pathname !== "/") return;
     const homeSection = document.getElementById("home");
+    if (!homeSection) return;
 
-    // On interior pages there is no home hero to scroll past.
-    if (pathname !== "/" || !homeSection) {
-      setVisible(true);
-      return;
-    }
-
-    const updateVisibility = () => {
-      setVisible(homeSection.getBoundingClientRect().bottom <= 0);
-    };
-
-    updateVisibility();
+    // The observer reports the initial state on observe(), then every crossing.
     const observer = new IntersectionObserver(([entry]) => {
-      setVisible(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
+      setPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= 0);
     });
 
     observer.observe(homeSection);

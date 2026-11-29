@@ -70,6 +70,8 @@ export async function POST(request: Request) {
       instagram_handle: instagram,
       consent_given: true,
     });
+    // 23505 = unique_violation on the per-email index.
+    if (error?.code === "23505") return json({ error: "This email address has already entered the giveaway." }, 409);
     if (error) return json({ error: "We could not save your entry right now. Please try again later." }, 503);
   } catch {
     return json({ error: "We could not save your entry right now. Please try again later." }, 503);

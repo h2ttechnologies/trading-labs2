@@ -17,13 +17,14 @@ const navItems = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const [active, setActive] = useState("home");
+  // Scroll/click selection is remembered per route; otherwise the active item follows the URL.
+  const [selection, setSelection] = useState<{ path: string; id: string } | null>(null);
   const [open, setOpen] = useState(false);
+  const routeId = navItems.find((item) => item.href === pathname)?.id ?? "";
+  const active = selection?.path === pathname ? selection.id : routeId;
+  const setActive = (id: string) => setSelection({ path: pathname, id });
 
   useEffect(() => {
-    const routeItem = navItems.find((item) => item.href === pathname);
-    setActive(routeItem?.id ?? "");
-
     const updateScroll = () => setScrolled(window.scrollY > 18);
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
@@ -36,7 +37,7 @@ export function SiteHeader() {
         const current = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (current) setActive(current.target.id);
+        if (current) setSelection({ path: pathname, id: current.target.id });
       },
       { rootMargin: "-25% 0px -60% 0px", threshold: [0, 0.2, 0.5] },
     );

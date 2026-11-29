@@ -103,6 +103,8 @@ create table if not exists public.giveaway_entries (
   created_at timestamptz not null default now()
 );
 
+create unique index if not exists giveaway_entries_email_unique on public.giveaway_entries (lower(email));
+
 alter table public.courses enable row level security;
 alter table public.market_posts enable row level security;
 alter table public.evidence enable row level security;

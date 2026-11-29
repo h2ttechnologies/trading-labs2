@@ -44,7 +44,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const publicContent = await getPublicSiteContent();
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <SmoothScroll />
         <a className="skip-link" href="#main-content">Skip to content</a>

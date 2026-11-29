@@ -1,6 +1,7 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, ChevronRight, CloudUpload, FileJson2, Inbox, LogOut, RefreshCw, Save, Shield, Trash2, X } from "lucide-react";
@@ -14,10 +15,20 @@ const collections: { id: TableKey; label: string; summary: string; starter: Row 
   { id: "market_posts", label: "Market posts", summary: "Educational articles and market room content.", starter: { slug: "new-article", title: "New article", category: "Trading education", excerpt: "", content: [], featured_image_url: null, author: "KnightFX Trading Labs", reading_time: "4 min read", status: "draft", featured: false } },
   { id: "evidence", label: "Results archive", summary: "Evidence stays private until verified and published.", starter: { title: "Milestone title", description: "", category: "Trader milestones", result_owner: "founder", evidence_url: "", verification_reference: null, verified: false, published: false, achieved_at: null } },
   { id: "partners", label: "Partners", summary: "Verified partner records, codes and links.", starter: { name: "Partner name", category: "prop_firm", description: "", logo_url: null, affiliate_code: null, discount: null, affiliate_url: null, status: "draft", featured: false } },
-  { id: "site_settings", label: "Site settings", summary: "Public brand details and community destinations.", starter: { key: "social_links", value: { discord: "", telegram: "", instagram: "", youtube: "", whatsapp: "", email: "" }, public: true } },
+  { id: "site_settings", label: "Site settings", summary: "Public brand details and community destinations.", starter: { key: "social_links", value: { discord: "", telegram: "", instagram: "", youtube: "", email: "" }, public: true } },
   { id: "contact_submissions", label: "Contact inbox", summary: "Read enquiries delivered to Supabase.", starter: {} },
   { id: "giveaway_entries", label: "Giveaway entries", summary: "Private giveaway entries submitted through the website.", starter: {} },
 ];
+
+const ROW_LIMIT = 1000;
+
+// Newest first for inboxes and content; curriculum keeps its manual order.
+function fetchRows(supabase: SupabaseClient, view: TableKey) {
+  const query = supabase.from(view).select("*").limit(ROW_LIMIT);
+  if (view === "courses") return query.order("position");
+  if (view === "site_settings") return query.order("key");
+  return query.order("created_at", { ascending: false });
+}
 
 function displayName(row: Row) {
   return String(row.title ?? row.key ?? row.name ?? row.slug ?? row.email ?? "Untitled record");
@@ -45,7 +56,7 @@ export function AdminConsole() {
 
   const loadRows = useCallback(async () => {
     if (!supabase || !isAdmin) return;
-    const { data, error } = await supabase.from(view).select("*").limit(100);
+    const { data, error } = await fetchRows(supabase, view);
     if (error) setStatus(`Could not load ${activeCollection.label.toLowerCase()}: ${error.message}`);
     else setRows((data ?? []) as Row[]);
   }, [supabase, isAdmin, view, activeCollection.label]);
@@ -70,7 +81,7 @@ export function AdminConsole() {
   useEffect(() => {
     if (!supabase || !isAdmin) return;
     let active = true;
-    void supabase.from(view).select("*").limit(100).then(({ data, error }) => {
+    void fetchRows(supabase, view).then(({ data, error }) => {
       if (!active) return;
       if (error) setStatus(`Could not load ${activeCollection.label.toLowerCase()}: ${error.message}`);
       else setRows((data ?? []) as Row[]);

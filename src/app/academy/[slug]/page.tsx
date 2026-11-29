@@ -17,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CoursePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const course = await getPublicCourse(slug) ?? courses.find((item) => item.slug === slug);
+  const published = await getPublicCourse(slug);
+  const course = published ?? courses.find((item) => item.slug === slug);
   if (!course) notFound();
 
   return (
@@ -31,7 +32,7 @@ export default async function CoursePage({ params }: { params: Promise<{ slug: s
         <div className="course-syllabus">
           {course.topics.map((topic, index) => <div className="syllabus-item" key={topic}><span>{String(index + 1).padStart(2, "0")}</span>{topic}</div>)}
         </div>
-        <aside className="article-aside" style={{ maxWidth: 650 }}><strong>LESSONS NOT PUBLISHED</strong><p>This page is an editable curriculum outline. Course material will be listed here once lessons have been prepared and reviewed.</p></aside>
+        {!published && <aside className="article-aside" style={{ maxWidth: 650 }}><strong>LESSONS NOT PUBLISHED</strong><p>This page is an editable curriculum outline. Course material will be listed here once lessons have been prepared and reviewed.</p></aside>}
         <p style={{ marginTop: 28 }}><Link className="text-link" href="/academy"><ArrowLeft size={15} /> Back to all learning paths</Link></p>
       </div>
     </main>

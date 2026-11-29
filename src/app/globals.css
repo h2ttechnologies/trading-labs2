@@ -447,12 +447,11 @@ button { color: inherit; }
 .community-stat strong { display: flex; align-items: baseline; color: #efefeb; font-family: var(--font-display); font-size: clamp(130px,17vw,290px); font-weight: 600; line-height: .78; letter-spacing: -.1em; white-space: nowrap; }
 .community-stat strong span { margin-left: .06em; font-size: .8em; font-weight: 500; }
 .community-stat small { margin: 28px 0 0 6px; color: #b6b6b0; font: 9px var(--font-mono); letter-spacing: .2em; }
-.community-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 13px; margin-top: 76px; }
+.community-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 13px; margin-top: 76px; }
 .community-grid > div { display: flex; }
 .community-card { --community-accent: #e6e6e0; position: relative; min-height: 219px; flex: 1; padding: 23px 24px; border: 1px solid var(--line); background: linear-gradient(142deg, rgba(28,28,27,.62), rgba(12,12,12,.76)); transition: border-color .25s, transform .25s, background .25s, box-shadow .25s; }
 .community-card[data-platform="discord"] { --community-accent: #5865f2; }
 .community-card[data-platform="telegram"] { --community-accent: #2aabee; }
-.community-card[data-platform="whatsapp"] { --community-accent: #25d366; }
 .community-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb,var(--community-accent) 55%,transparent); background: radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--community-accent) 14%,transparent),transparent 48%),linear-gradient(142deg, rgba(36,36,35,.78), rgba(12,12,12,.85)); box-shadow: 0 18px 42px rgba(0,0,0,.24); }
 .community-card-top { display: flex; justify-content: space-between; align-items: center; color: #92928c; font: 7px var(--font-mono); letter-spacing: .1em; }
 .community-platform-mark { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid color-mix(in srgb,var(--community-accent) 48%,transparent); border-radius: 12px; background: color-mix(in srgb,var(--community-accent) 14%,rgba(0,0,0,.7)); color: var(--community-accent); box-shadow: 0 0 24px color-mix(in srgb,var(--community-accent) 16%,transparent); transition: transform .25s ease,box-shadow .25s ease; }

@@ -7,7 +7,6 @@ export const siteConfig = {
     telegram: "https://t.me/knightfxtrader",
     instagram: "",
     youtube: "",
-    whatsapp: "https://chat.whatsapp.com/GegRPYcjZcpHmydqSPVU3u",
     email: "",
   },
 };

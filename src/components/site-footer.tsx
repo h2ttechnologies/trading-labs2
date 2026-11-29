@@ -28,7 +28,7 @@ export function SiteFooter({ links = {} }: { links?: Record<string, string> }) {
   };
   const linkColumns = [
     { title: "Explore", links: [["Home", "/"], ["About", "/about"], ["Mentorship", "/mentorship"], ["Partnerships", "/partnerships"], ["Community", "/community"], ["Academy", "/academy"], ["Market room", "/market-room"]] },
-    { title: "Community", links: [["Discord", communityLinks.discord], ["Telegram", communityLinks.telegram], ["WhatsApp", communityLinks.whatsapp]] },
+    { title: "Community", links: [["Discord", communityLinks.discord], ["Telegram", communityLinks.telegram]] },
     { title: "Partners", links: [["Prop firms", "/#partners"], ["Brokers", "/#partners"], ["Affiliate disclosure", "/affiliate-disclosure"]] },
     { title: "Mentorship", links: [["Contact for mentorship", "https://t.me/knightfx16"]] },
   ];
