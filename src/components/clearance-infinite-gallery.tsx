@@ -7,6 +7,7 @@ type ClearanceImage = {
 };
 
 const clearanceImages: ClearanceImage[] = [
+  { src: "/clearances/clearance-funded-trader-markets-nitro-25k.webp", alt: "Funded Trader Markets 1-Step Nitro $25,000 evaluation passed, December 2026", shape: "portrait" },
   { src: "/clearances/clearance-lucid-may.png", alt: "Lucid Trading funded account clearance, May", shape: "landscape" },
   { src: "/clearances/clearance-lucid-july.png", alt: "Lucid Trading funded account clearance, July", shape: "landscape" },
   { src: "/clearances/clearance-legion-funding.png", alt: "Legion Funding evaluation clearance", shape: "landscape" },
@@ -21,10 +22,13 @@ const clearanceImages: ClearanceImage[] = [
 ];
 
 const payoutImages: ClearanceImage[] = [
+  { src: "/payouts/payout-vest-01.webp", alt: "Vest payout certificate, $1.45 on a $500 Instant account, November 2026", shape: "portrait" },
   { src: "/payouts/payout-01.png", alt: "Blue Guardian payout certificate", shape: "landscape" },
   { src: "/payouts/payout-02.png", alt: "Sure Leverage Funding payout certificate", shape: "landscape" },
+  { src: "/payouts/payout-vest-02.webp", alt: "Vest payout certificate, $1.18 on a $500 Instant account, November 2026", shape: "portrait" },
   { src: "/payouts/payout-03.png", alt: "FundedSquad payout certificate", shape: "landscape" },
   { src: "/payouts/payout-04.png", alt: "FundedSquad performance payout certificate", shape: "landscape" },
+  { src: "/payouts/payout-vest-03.webp", alt: "Vest payout certificate, $1.34 on a $500 Instant account, November 2026", shape: "portrait" },
   { src: "/payouts/payout-05.png", alt: "FundingPips performance reward payout certificate", shape: "portrait" },
 ];
 

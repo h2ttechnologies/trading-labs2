@@ -3,6 +3,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/content";
 import { CopyrightNotice } from "@/components/copyright-notice";
+import { BackToTop, FooterMotion } from "@/components/footer-motion";
+
+const mottoWords = ["DISCIPLINE", "STRATEGY", "GROWTH", "RISK FIRST", "PROCESS OVER PROFIT"];
+const wordmark = Array.from("KNIGHTFX");
 
 function externalHref(value: string) {
   try {
@@ -15,10 +19,10 @@ function externalHref(value: string) {
 
 function FooterLink({ label, href }: { label: string; href: string }) {
   if (!href) return <span className="footer-link-unavailable">{label}<small>Coming soon</small></span>;
-  if (href.startsWith("/")) return <Link href={href}>{label}<ArrowUpRight size={12} /></Link>;
+  if (href.startsWith("/")) return <Link className="footer-link" href={href}><span>{label}</span><ArrowUpRight size={12} aria-hidden="true" /></Link>;
   const safeHref = externalHref(href);
   if (!safeHref) return <span className="footer-link-unavailable">{label}<small>Link not connected</small></span>;
-  return <a href={safeHref} target="_blank" rel="noreferrer">{label}<ArrowUpRight size={12} /></a>;
+  return <a className="footer-link" href={safeHref} target="_blank" rel="noreferrer"><span>{label}</span><ArrowUpRight size={12} aria-hidden="true" /></a>;
 }
 
 export function SiteFooter({ links = {} }: { links?: Record<string, string> }) {
@@ -33,7 +37,16 @@ export function SiteFooter({ links = {} }: { links?: Record<string, string> }) {
     { title: "Mentorship", links: [["Contact for mentorship", "https://t.me/knightfx16"]] },
   ];
   return (
-    <footer className="site-footer">
+    <FooterMotion>
+      <div className="footer-ticker" aria-hidden="true">
+        <div className="footer-ticker-track">
+          {[0, 1].map((copy) => (
+            <span className="footer-ticker-group" key={copy}>
+              {mottoWords.map((word) => <span key={word}>{word}<i>✦</i></span>)}
+            </span>
+          ))}
+        </div>
+      </div>
       <div className="footer-main page-width">
         <div className="footer-brand">
           <Link href="/#home" className="footer-logo">
@@ -44,13 +57,16 @@ export function SiteFooter({ links = {} }: { links?: Record<string, string> }) {
           <span className="footer-motto">DISCIPLINE <i>•</i> STRATEGY <i>•</i> GROWTH</span>
         </div>
         <div className="footer-links-grid">
-          {linkColumns.map((column) => (
-            <div className="footer-column" key={column.title}>
+          {linkColumns.map((column, index) => (
+            <div className="footer-column" key={column.title} style={{ "--stagger": index } as React.CSSProperties}>
               <h3>{column.title}</h3>
               {column.links.map(([label, href]) => <FooterLink key={label} label={label} href={href} />)}
             </div>
           ))}
         </div>
+      </div>
+      <div className="footer-wordmark page-width" aria-hidden="true">
+        {wordmark.map((letter, index) => <span key={index} style={{ "--i": index } as React.CSSProperties}>{letter}</span>)}
       </div>
       <div className="footer-disclaimers page-width">
         <div>
@@ -70,8 +86,8 @@ export function SiteFooter({ links = {} }: { links?: Record<string, string> }) {
           <Link href="/risk-disclosure">Disclaimer</Link>
           <Link href="/affiliate-disclosure">Affiliate disclosure</Link>
         </div>
-        <a className="back-to-top" href="#home" aria-label="Back to top">↑</a>
+        <BackToTop />
       </div>
-    </footer>
+    </FooterMotion>
   );
 }

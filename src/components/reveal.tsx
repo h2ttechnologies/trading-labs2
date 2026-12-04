@@ -29,6 +29,15 @@ export function Reveal({
   );
 }
 
+let activeLenis: import("lenis").default | undefined;
+
+/** Scrolls to the top through Lenis when smooth scrolling is active, so the two never fight. */
+export function scrollToTop() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (activeLenis) activeLenis.scrollTo(0, { duration: 1.4, immediate: reduce });
+  else window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -43,6 +52,7 @@ export function SmoothScroll() {
       ([lenisModule, gsapModule, triggerModule]) => {
         if (disposed) return;
         lenis = new lenisModule.default({ duration: 1.05, smoothWheel: true, syncTouch: false });
+        activeLenis = lenis;
         gsap = gsapModule.gsap;
         scrollTrigger = triggerModule.ScrollTrigger;
         gsap.registerPlugin(scrollTrigger);
@@ -61,6 +71,7 @@ export function SmoothScroll() {
         gsap.ticker.remove(tick);
         // The page unloads its Lenis instance here; ScrollTrigger remains
         // registered globally for any future routes in this app session.
+        if (activeLenis === lenis) activeLenis = undefined;
         lenis.destroy();
       }
     };
