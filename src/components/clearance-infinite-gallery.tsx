@@ -7,7 +7,6 @@ type ClearanceImage = {
 };
 
 const clearanceImages: ClearanceImage[] = [
-  { src: "/clearances/clearance-funded-trader-markets-nitro-25k.webp", alt: "Funded Trader Markets 1-Step Nitro $25,000 evaluation passed, December 2026", shape: "portrait" },
   { src: "/clearances/clearance-lucid-may.png", alt: "Lucid Trading funded account clearance, May", shape: "landscape" },
   { src: "/clearances/clearance-lucid-july.png", alt: "Lucid Trading funded account clearance, July", shape: "landscape" },
   { src: "/clearances/clearance-legion-funding.png", alt: "Legion Funding evaluation clearance", shape: "landscape" },

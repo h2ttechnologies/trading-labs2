@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { FloatingTelegram } from "@/components/floating-telegram";
 import { GiveawayEntryPopup } from "@/components/giveaway-entry-popup";
+import { IntroLoader, introBootScript } from "@/components/intro-loader";
 import { SmoothScroll } from "@/components/reveal";
 import { getPublicSiteContent } from "@/lib/public-content";
 import { siteUrl } from "@/lib/site-url";
@@ -44,8 +45,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const publicContent = await getPublicSiteContent();
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    // suppressHydrationWarning: the boot script sets data-intro on <html> before React hydrates.
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: introBootScript }} />
+        <IntroLoader />
         <SmoothScroll />
         <a className="skip-link" href="#main-content">Skip to content</a>
         <SiteHeader />

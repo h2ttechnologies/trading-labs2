@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight, Check, Gift, ShieldCheck, X } from "lucide-react";
 import { getPhoneCountry, normalizeNationalPhone, phoneCountries } from "@/lib/phone-countries";
+import { INTRO_DONE_EVENT } from "@/components/intro-loader";
 
 const SUBMITTED_KEY = "knightfx-giveaway-entry-submitted";
 const DISMISSED_KEY = "knightfx-giveaway-entry-dismissed";
@@ -25,8 +26,16 @@ export function GiveawayEntryPopup() {
     } catch {
       // The popup can still be used when browser storage is unavailable.
     }
-    const timer = window.setTimeout(() => setOpen(true), 1100);
-    return () => window.clearTimeout(timer);
+    // Wait for the opening animation to finish before counting down.
+    let timer = 0;
+    const startTimer = () => { timer = window.setTimeout(() => setOpen(true), 1100); };
+    const introPlaying = document.documentElement.getAttribute("data-intro") === "playing";
+    if (introPlaying) window.addEventListener(INTRO_DONE_EVENT, startTimer, { once: true });
+    else startTimer();
+    return () => {
+      window.removeEventListener(INTRO_DONE_EVENT, startTimer);
+      window.clearTimeout(timer);
+    };
   }, [pathname]);
 
   useEffect(() => {
