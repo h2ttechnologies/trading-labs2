@@ -857,3 +857,9 @@ button { color: inherit; }
 .clearance-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .clearance-card::after { position: absolute; z-index: 1; inset: 0; content: ""; }
 .clearance-card-image { pointer-events: none; -webkit-user-drag: none; }
+
+/* FundingPips partner card: wide banner fills the logo box; featured full-width when the firm count is odd. */
+.partner-panel[data-partner="fundingpips"] { --partner-accent: #4b5cf0; }
+.partner-panel[data-partner="fundingpips"] .partner-logo-stage { background: #080b24; }
+.partner-panel[data-partner="fundingpips"] .partner-logo-image { object-fit: cover; padding: 0; }
+.partner-grid.is-firms > :first-child:nth-last-child(odd) { grid-column: 1 / -1; }
