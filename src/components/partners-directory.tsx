@@ -44,6 +44,11 @@ const safeExternalLink = (value: string) => {
   }
 };
 
+// Counts come from the list itself, so they can never disagree with the cards shown.
+const twoDigits = (value: number) => String(value).padStart(2, "0");
+const propFirmCount = firmLinks.filter((firm) => firm.category === "prop_firm").length;
+const brokerCount = firmLinks.length - propFirmCount;
+
 const normalizeFirmName = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function PartnerCardFace({ partner, index, isFirmView }: { partner: PartnerCard; index: number; isFirmView: boolean }) {
@@ -126,16 +131,16 @@ export function PartnersDirectory({ items }: { items: NonNullable<PublicSiteCont
           </div>
           <div className="partner-heading-aside">
             <p>Explore prop firms and brokers connected with KnightFX. Review each provider’s latest terms directly before you decide.</p>
-            <div className="partner-network-index"><strong>09</strong><span><i />NETWORK LINKS</span></div>
+            <div className="partner-network-index"><strong>{twoDigits(firmLinks.length)}</strong><span><i />NETWORK LINKS</span></div>
           </div>
         </div>
         <div className="partner-directory-toolbar">
           <div className="partner-filter-tabs" role="group" aria-label="Filter providers">
             <button type="button" aria-pressed={isFirmView} className={isFirmView ? "is-active" : ""} onClick={() => setCategory("prop_firm")}>
-              <span>Prop firms</span><small>07</small>
+              <span>Prop firms</span><small>{twoDigits(propFirmCount)}</small>
             </button>
             <button type="button" aria-pressed={!isFirmView} className={!isFirmView ? "is-active" : ""} onClick={() => setCategory("broker")}>
-              <span>Brokers</span><small>02</small>
+              <span>Brokers</span><small>{twoDigits(brokerCount)}</small>
             </button>
           </div>
           <span className="partner-count"><i /> SHOWING {isFirmView ? "PROP FIRM PARTNERS" : "BROKER PARTNERS"}</span>
