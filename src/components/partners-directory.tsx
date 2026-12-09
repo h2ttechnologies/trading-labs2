@@ -13,12 +13,12 @@ type PartnerCard = { id: string; name: string; category: ProviderCategory; href:
 
 const firmLinks = [
   { name: "FundingPips", category: "prop_firm", href: "https://app.fundingpips.com/register?referral_code=KNIGHTFX" },
+  { name: "Funded Trader Markets", category: "prop_firm", href: "https://fundedtradermarkets.com/ref/knightfxtrader" },
   { name: "Foraxis", category: "prop_firm", href: "https://dashboard.foraxis.com/new-challenge?market=forex&step=2&size=100000&group=CORE&program=6a907856eb7a9df782c3dcb0&platform=MT5&coupon=KNIGHTFX" },
   { name: "VestMarkets", category: "prop_firm", href: "https://next.vestmarkets.com/checkout" },
   { name: "FundedSquad", category: "prop_firm", href: "https://checkout.fundedsquad.com/checkout/?add-to-cart=30900&variation_id=32619&coupon=KNIGHTFX&quantity=1&attribute_account-size=100K&attribute_trading-platform=MetaTrader+5&_gl=1*myzbgc*_gcl_aw*R0NMLjE3OTExNDIzMDkuQ2owS0NRanc4b2ZXQmhDSEFSSXNBTkJqNEx1ZmxPcGdQcWJfMlllREZsTjFjRWJnYnpmX2xXWS16Nm82TXo2WjZfX2RDcXkwRjF1NlVoVWFBcDBxRUFMd193Y0I.*_gcl_au*NTI5OTkyMjQ4LjE3OTExNDIyODQuNTYwMzcwNDU2LjE3OTQ0NTY2MjUuMTc5NDQ1NjYyNi4xODAxMDgxMzguMTc5NDQ1NjYyNS4xNzk0NDU2NjI2*FPAU*NTI5OTkyMjQ4LjE3OTExNDIyODQ." },
   { name: "Legion Funding", category: "prop_firm", href: "https://legionfunding.com/" },
   { name: "Blue Guardian", category: "prop_firm", href: "https://checkout.blueguardian.com/" },
-  { name: "Funded Trader Markets", category: "prop_firm", href: "https://fundedtradermarkets.com/ref/knightfxtrader" },
   { name: "XM Global", category: "broker", href: "https://affs.click/DneRX" },
   { name: "Valetax", category: "broker", href: "https://ma.valetax.com/p/6882272" },
 ] as const;

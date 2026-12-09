@@ -92,7 +92,7 @@ function Hero() {
   );
 }
 
-function ClearanceShowcase() {
+export function ClearanceShowcase() {
   return (
     <section className="section clearance-section" id="clearances">
       <div className="page-width">

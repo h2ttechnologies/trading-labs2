@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MentorshipOffer } from "@/components/home-sections";
+import { ClearanceShowcase, MentorshipOffer } from "@/components/home-sections";
 
 export const metadata: Metadata = {
   title: "Mentorship",
@@ -9,6 +9,7 @@ export const metadata: Metadata = {
 export default function MentorshipPage() {
   return (
     <main id="main-content" className="home-page">
+      <ClearanceShowcase />
       <MentorshipOffer />
     </main>
   );

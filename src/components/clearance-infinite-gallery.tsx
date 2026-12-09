@@ -7,6 +7,7 @@ type ClearanceImage = {
 };
 
 const clearanceImages: ClearanceImage[] = [
+  { src: "/clearances/clearance-fundingpips-phase-01.webp", alt: "FundingPips phase one evaluation passed, December 2026", shape: "portrait" },
   { src: "/clearances/clearance-lucid-may.png", alt: "Lucid Trading funded account clearance, May", shape: "landscape" },
   { src: "/clearances/clearance-lucid-july.png", alt: "Lucid Trading funded account clearance, July", shape: "landscape" },
   { src: "/clearances/clearance-legion-funding.png", alt: "Legion Funding evaluation clearance", shape: "landscape" },
@@ -21,6 +22,7 @@ const clearanceImages: ClearanceImage[] = [
 ];
 
 const payoutImages: ClearanceImage[] = [
+  { src: "/payouts/payout-ftm-01.webp", alt: "Funded Trader Markets withdrawal certificate, $2,020.50 profit share, December 2026", shape: "landscape" },
   { src: "/payouts/payout-infinity-vision-01.png", alt: "Infinity Vision payout certificate, $127.50 on a $5,000 Vision Funded Instant account, December 2026", shape: "portrait" },
   { src: "/payouts/payout-legion-funding-01.webp", alt: "Legion Funding profit split certificate, $71.33, December 2026", shape: "landscape" },
   { src: "/payouts/payout-vest-01.webp", alt: "Vest payout certificate, $1.45 on a $500 Instant account, November 2026", shape: "portrait" },
