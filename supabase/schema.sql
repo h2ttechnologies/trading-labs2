@@ -207,7 +207,7 @@ create policy "Admins manage giveaways" on public.giveaways for all to authentic
   using (public.is_knightfx_admin()) with check (public.is_knightfx_admin());
 
 insert into public.giveaways (slug, title, sponsor, prize, description, logo_url, status)
-values ('fundingpips', 'FundingPips giveaway', 'FundingPips', '3 × $5K Pro accounts', 'A chance to win with FundingPips and KnightFX. One entry per person.', '/partners/fundingpips.webp', 'upcoming'),
+values ('fundingpips', 'FundingPips giveaway', 'FundingPips', '3 × $5K Pro accounts', 'A chance to win with FundingPips and KnightFX. One entry per person.', '/partners/fundingpips.webp', 'live'),
   ('legion-funding', 'Legion Funding giveaway', 'Legion Funding', '5 × $2.5K 2-Step accounts', 'A chance to win with Legion Funding and KnightFX. One entry per person.', '/partners/legion-funding-banner.webp', 'upcoming'),
   ('slf', 'Sure Leverage Funding giveaway', 'Sure Leverage Funding', '5 × $5K 2-Step accounts', 'A chance to win with Sure Leverage Funding and KnightFX. One entry per person.', '/partners/sure-leverage-funding.webp', 'upcoming')
 on conflict (slug) do nothing;
@@ -226,8 +226,7 @@ create unique index if not exists giveaway_entries_one_email on public.giveaway_
 create unique index if not exists giveaway_entries_one_phone on public.giveaway_entries (giveaway_slug, phone) where giveaway_slug <> 'community';
 create unique index if not exists giveaway_entries_one_instagram on public.giveaway_entries (giveaway_slug, lower(instagram_handle)) where giveaway_slug <> 'community';
 
--- Entries are only accepted while their giveaway is open. 'community' stays
--- allowed so the version of the site that is live today keeps working.
+-- Entries are only accepted while their giveaway is open.
 drop policy if exists "Public submits giveaway entries" on public.giveaway_entries;
 create policy "Public submits giveaway entries"
   on public.giveaway_entries for insert to anon, authenticated
@@ -243,11 +242,8 @@ create policy "Public submits giveaway entries"
     and left(phone, char_length(country_code)) = country_code
     and country_iso ~ '^[A-Z]{2}$'
     and instagram_handle ~ '^[A-Za-z0-9._]{1,30}$'
-    and (
-      giveaway_slug = 'community'
-      or exists (
-        select 1 from public.giveaways g
-        where g.slug = giveaway_slug and g.status = 'live' and (g.ends_at is null or g.ends_at > now())
-      )
+    and exists (
+      select 1 from public.giveaways g
+      where g.slug = giveaway_slug and g.status = 'live' and (g.ends_at is null or g.ends_at > now())
     )
   );
