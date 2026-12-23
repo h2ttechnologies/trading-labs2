@@ -3,15 +3,23 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Check, Gift, ShieldCheck, X } from "lucide-react";
+import { ArrowUpRight, Check, ShieldCheck, X } from "lucide-react";
+import { OPEN_GIVEAWAY_EVENT } from "@/lib/giveaways";
 import { getPhoneCountry, normalizeNationalPhone, phoneCountries } from "@/lib/phone-countries";
 
 const SUBMITTED_KEY = "knightfx-giveaway-entry-submitted";
 const DISMISSED_KEY = "knightfx-giveaway-entry-dismissed";
-export function GiveawayEntryPopup() {
+
+type OpenGiveaway = { slug: string; title: string };
+
+export function GiveawayEntryPopup({ giveaways }: { giveaways: OpenGiveaway[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [slug, setSlug] = useState(giveaways[0].slug);
+  const [submittedSlugs, setSubmittedSlugs] = useState<string[]>([]);
+  const giveaway = giveaways.find((item) => item.slug === slug) ?? giveaways[0];
+  const submitted = submittedSlugs.includes(giveaway.slug);
+  const defaultSlug = giveaways[0].slug;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [countryIso, setCountryIso] = useState("IN");
@@ -19,15 +27,25 @@ export function GiveawayEntryPopup() {
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (["/privacy", "/terms", "/risk-disclosure", "/affiliate-disclosure"].includes(pathname) || pathname.startsWith("/admin")) return;
+    if (["/giveaway", "/privacy", "/terms", "/risk-disclosure", "/affiliate-disclosure"].includes(pathname) || pathname.startsWith("/admin")) return;
     try {
-      if (window.localStorage.getItem(SUBMITTED_KEY) || window.sessionStorage.getItem(DISMISSED_KEY)) return;
+      if (window.localStorage.getItem(`${SUBMITTED_KEY}:${defaultSlug}`) || window.sessionStorage.getItem(DISMISSED_KEY)) return;
     } catch {
       // The popup can still be used when browser storage is unavailable.
     }
     const timer = window.setTimeout(() => setOpen(true), 1100);
     return () => window.clearTimeout(timer);
-  }, [pathname]);
+  }, [pathname, defaultSlug]);
+
+  useEffect(() => {
+    const openFor = (event: Event) => {
+      setSlug((event as CustomEvent<string>).detail);
+      setError("");
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_GIVEAWAY_EVENT, openFor);
+    return () => window.removeEventListener(OPEN_GIVEAWAY_EVENT, openFor);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -48,11 +66,6 @@ export function GiveawayEntryPopup() {
       // Dismissal remains available for this render even without browser storage.
     }
     setOpen(false);
-  }
-
-  function openEntry() {
-    setError("");
-    setOpen(true);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -107,6 +120,7 @@ export function GiveawayEntryPopup() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          giveaway: giveaway.slug,
           name: values.get("name"),
           email,
           countryIso: selectedIso,
@@ -122,8 +136,8 @@ export function GiveawayEntryPopup() {
         setBusy(false);
         return;
       }
-      try { window.localStorage.setItem(SUBMITTED_KEY, "1"); } catch { /* Keep the success state in memory. */ }
-      setSubmitted(true);
+      try { window.localStorage.setItem(`${SUBMITTED_KEY}:${giveaway.slug}`, "1"); } catch { /* Keep the success state in memory. */ }
+      setSubmittedSlugs((current) => [...current, giveaway.slug]);
     } catch {
       setError("Connection issue. Please check your internet and try again.");
     }
@@ -132,9 +146,6 @@ export function GiveawayEntryPopup() {
 
   return (
     <>
-      <button className="giveaway-trigger" type="button" onClick={openEntry} aria-haspopup="dialog" aria-label="Enter the KnightFX giveaway">
-        <Gift size={16} aria-hidden="true" /><span>Enter giveaway</span><ArrowUpRight size={13} aria-hidden="true" />
-      </button>
       {open && <div className="giveaway-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
       <div
         ref={dialogRef}
@@ -154,13 +165,13 @@ export function GiveawayEntryPopup() {
             <div className="giveaway-success" role="status">
               <span className="giveaway-success-icon"><Check size={20} /></span>
               <h2 id="giveaway-title">You’re <em>in.</em></h2>
-              <p id="giveaway-description">Your details have been saved. We’ll contact you about your giveaway entry.</p>
+              <p id="giveaway-description">Your entry for the {giveaway.title} is saved. We’ll contact you if you win.</p>
               <button className="button button-silver giveaway-submit" type="button" onClick={close}>Continue to site <ArrowUpRight size={15} /></button>
             </div>
           ) : (
             <>
               <h2 id="giveaway-title">Join the <em>giveaway.</em></h2>
-              <p id="giveaway-description" className="giveaway-intro">Leave your details to enter the KnightFX community giveaway.</p>
+              <p id="giveaway-description" className="giveaway-intro">Leave your details to enter the {giveaway.title}. One entry per person.</p>
               <form className="giveaway-form" onSubmit={submitEntry}>
                 <div className="giveaway-form-grid">
                   <label className="giveaway-field">Full name
@@ -191,7 +202,7 @@ export function GiveawayEntryPopup() {
                   {busy ? "Saving entry…" : "Enter giveaway"}<ArrowUpRight size={15} />
                 </button>
               </form>
-              <p className="giveaway-privacy-note"><ShieldCheck size={13} /> Your details are stored privately and are not shown publicly.</p>
+              <p className="giveaway-privacy-note"><ShieldCheck size={13} /> Your details are stored privately. Only winners’ names are shown on the site.</p>
             </>
           )}
         </div>

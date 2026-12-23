@@ -10,6 +10,7 @@ import AcidSquares from "@/components/acid-squares";
 import { AboutOverview } from "@/components/about-overview";
 import { ClearanceInfiniteGallery } from "@/components/clearance-infinite-gallery";
 import { LetterReveal } from "@/components/letter-reveal";
+import { GiveawaySection } from "@/components/giveaway-section";
 import { PartnersDirectory } from "@/components/partners-directory";
 import { Reveal } from "@/components/reveal";
 import { siteConfig } from "@/lib/content";
@@ -297,6 +298,7 @@ export function HomeSections({ content }: { content?: PublicSiteContent | null }
       <AboutOverview />
       <Mentor profile={content?.mentor} />
       <ClearanceShowcase />
+      {content && content.giveaways.length > 0 && <GiveawaySection giveaways={content.giveaways} />}
       <MentorshipOffer />
       <PartnersDirectory items={content?.partners ?? []} />
       <Community links={communityLinks} />

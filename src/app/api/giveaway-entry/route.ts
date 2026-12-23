@@ -3,6 +3,7 @@ import { getPhoneCountry, normalizeNationalPhone } from "@/lib/phone-countries";
 import { getSupabasePublicConfig } from "@/lib/supabase-config";
 
 type EntryPayload = {
+  giveaway?: unknown;
   name?: unknown;
   email?: unknown;
   countryIso?: unknown;
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
     return json({ message: "Your entry has been received." }, 201);
   }
 
+  const giveaway = typeof payload.giveaway === "string" ? payload.giveaway : "";
   const name = typeof payload.name === "string" ? payload.name.trim().replace(/\s+/g, " ") : "";
   const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
   const countryIso = typeof payload.countryIso === "string" ? payload.countryIso.trim().toUpperCase() : "";
@@ -48,6 +50,7 @@ export async function POST(request: Request) {
   const instagram = typeof payload.instagram === "string" ? payload.instagram.trim().replace(/^@/, "") : "";
   const phone = country ? `${country.dialCode}${phoneDigits}` : "";
 
+  if (!/^[a-z0-9-]{2,60}$/.test(giveaway) || giveaway === "community") return json({ error: "Refresh the page and try again." }, 400);
   if (name.length < 2 || name.length > 80) return json({ error: "Enter your name (2–80 characters)." }, 400);
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
   if (!country || !/^[0-9\s().-]+$/.test(phoneInput) || phoneDigits.length < country.minDigits || phoneDigits.length > country.maxDigits || phone.length > 16) {
@@ -62,6 +65,7 @@ export async function POST(request: Request) {
   try {
     const supabase = createClient(config.url, config.key, { auth: { persistSession: false, autoRefreshToken: false } });
     const { error } = await supabase.from("giveaway_entries").insert({
+      giveaway_slug: giveaway,
       name,
       email,
       phone,
@@ -70,8 +74,10 @@ export async function POST(request: Request) {
       instagram_handle: instagram,
       consent_given: true,
     });
-    // 23505 = unique_violation on the per-email index.
-    if (error?.code === "23505") return json({ error: "This email address has already entered the giveaway." }, 409);
+    // 23505 = unique_violation: one email, phone number and Instagram username per giveaway.
+    if (error?.code === "23505") return json({ error: "This email, phone number or Instagram username has already entered this giveaway. Only one entry per person is allowed." }, 409);
+    // 42501 = rejected by row level security, which only accepts entries while the giveaway is open.
+    if (error?.code === "42501") return json({ error: "This giveaway is not open for entries." }, 403);
     if (error) return json({ error: "We could not save your entry right now. Please try again later." }, 503);
   } catch {
     return json({ error: "We could not save your entry right now. Please try again later." }, 503);

@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const content = await getPublicSiteContent();
   const courseItems = content?.courses.length ? content.courses : courses;
   const insightItems = content?.insights.length ? content.insights : insights;
-  const paths = ["", "/about", "/mentorship", "/partnerships", "/community", "/academy", "/market-room", "/privacy", "/terms", "/risk-disclosure", "/affiliate-disclosure", ...courseItems.map((course) => `/academy/${course.slug}`), ...insightItems.map((insight) => `/market-room/${insight.slug}`)];
+  const paths = ["", "/about", "/mentorship", "/partnerships", "/community", "/giveaway", "/academy", "/market-room", "/privacy", "/terms", "/risk-disclosure", "/affiliate-disclosure", ...courseItems.map((course) => `/academy/${course.slug}`), ...insightItems.map((insight) => `/market-room/${insight.slug}`)];
   return paths.map((path) => ({
     url: `${base}${path}`,
     lastModified: new Date(),

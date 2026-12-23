@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { FloatingTelegram } from "@/components/floating-telegram";
+import { FloatingGiveaway } from "@/components/floating-giveaway";
 import { GiveawayEntryPopup } from "@/components/giveaway-entry-popup";
 import { SmoothScroll } from "@/components/reveal";
 import { getPublicSiteContent } from "@/lib/public-content";
@@ -43,6 +44,8 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const publicContent = await getPublicSiteContent();
+  const openGiveaways = (publicContent?.giveaways ?? []).filter((giveaway) => giveaway.status === "live").map(({ slug, title }) => ({ slug, title }));
+  const hasUpcoming = Boolean(publicContent?.giveaways.some((giveaway) => giveaway.status === "upcoming"));
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
@@ -52,7 +55,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <SiteFooter links={publicContent?.links} />
         <FloatingTelegram />
-        <GiveawayEntryPopup />
+        {(openGiveaways.length > 0 || hasUpcoming) && <FloatingGiveaway isOpen={openGiveaways.length > 0} />}
+        {openGiveaways.length > 0 && <GiveawayEntryPopup giveaways={openGiveaways} />}
       </body>
     </html>
   );

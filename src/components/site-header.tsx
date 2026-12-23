@@ -12,6 +12,7 @@ const navItems = [
   { label: "Mentorship", href: "/mentorship", id: "mentorship" },
   { label: "Partnerships", href: "/partnerships", id: "partners" },
   { label: "Community", href: "/community", id: "community" },
+  { label: "Giveaway", href: "/giveaway", id: "giveaway" },
 ];
 
 export function SiteHeader() {

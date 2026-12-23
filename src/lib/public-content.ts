@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { Course, Insight } from "@/lib/content";
 import type { ResultItem } from "@/components/results-gallery";
+import { parseGiveaway, starterGiveaways, type Giveaway } from "@/lib/giveaways";
 import { getSupabasePublicConfig } from "@/lib/supabase-config";
 
 export type Partner = {
@@ -23,6 +24,7 @@ export type PublicSiteContent = {
   partners: Partner[];
   links: Record<string, string>;
   mentor: Record<string, string>;
+  giveaways: Giveaway[];
 };
 
 export async function getPublicSiteContent(): Promise<PublicSiteContent | null> {
@@ -45,13 +47,14 @@ export async function getPublicSiteContent(): Promise<PublicSiteContent | null> 
     supabase.from("evidence").select("title,description,category,evidence_url,verification_reference,achieved_at,featured").eq("published", true).eq("verified", true).order("achieved_at", { ascending: false }).limit(60),
     supabase.from("partners").select("id,name,category,description,logo_url,affiliate_code,discount,affiliate_url,featured").eq("status", "active").limit(30),
     supabase.from("site_settings").select("key,value").eq("public", true),
+    supabase.from("giveaways").select("slug,title,sponsor,prize,description,logo_url,status,starts_at,ends_at,winners").order("created_at", { ascending: false }).order("slug").limit(60),
   ]).catch(() => null);
   if (!results) return null;
-  const [coursesResult, postsResult, evidenceResult, partnersResult, settingsResult] = results;
+  const [coursesResult, postsResult, evidenceResult, partnersResult, settingsResult, giveawaysResult] = results;
 
   // Public display falls back to the editable local content if a content query
   // is temporarily unavailable; unpublished evidence remains hidden by RLS.
-  const data: PublicSiteContent = { courses: [], insights: [], results: [], partners: [], links: {}, mentor: {} };
+  const data: PublicSiteContent = { courses: [], insights: [], results: [], partners: [], links: {}, mentor: {}, giveaways: [] };
   if (!coursesResult.error && coursesResult.data) data.courses = coursesResult.data as unknown as Course[];
   if (!postsResult.error && postsResult.data) {
     data.insights = postsResult.data.map((row) => ({
@@ -77,6 +80,9 @@ export async function getPublicSiteContent(): Promise<PublicSiteContent | null> 
     }));
   }
   if (!partnersResult.error && partnersResult.data) data.partners = (partnersResult.data as Partner[]).sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+  if (giveawaysResult.data) data.giveaways = giveawaysResult.data.map((row) => parseGiveaway(row, Date.now()));
+  // PGRST205 = the giveaways table has not been created yet.
+  else if (giveawaysResult.error?.code === "PGRST205") data.giveaways = starterGiveaways;
   if (!settingsResult.error && settingsResult.data) {
     for (const setting of settingsResult.data) {
       const value = setting.value && typeof setting.value === "object" ? setting.value as Record<string, unknown> : {};
